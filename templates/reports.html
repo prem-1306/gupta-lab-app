@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-primary fw-bold mb-0">Reports & Analytics</h2>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-chart-line text-primary me-2"></i>Daily Revenue Collections (Last 30 Days)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-wallet text-primary me-2"></i>Payment Methods</h5>
+            </div>
+            <div class="card-body d-flex justify-content-center">
+                <div style="max-height: 250px; width: 100%;">
+                    <canvas id="paymentMethodChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-microscope text-primary me-2"></i>Test Status</h5>
+            </div>
+            <div class="card-body d-flex justify-content-center">
+                <div style="max-height: 250px; width: 100%;">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Revenue Chart
+    const revCtx = document.getElementById('revenueChart').getContext('2d');
+    const labels = [{% for row in daily_revenue %}"{{ row.date }}",{% endfor %}].reverse();
+    const data = [{% for row in daily_revenue %}{{ row.revenue }},{% endfor %}].reverse();
+
+    new Chart(revCtx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Revenue Collected (₹)',
+                data: data,
+                backgroundColor: '#198754',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+        }
+    });
+
+    // Payment Methods Chart
+    const payCtx = document.getElementById('paymentMethodChart').getContext('2d');
+    const payLabels = [{% for row in payment_methods %}"{{ row.payment_method }}",{% endfor %}];
+    const payData = [{% for row in payment_methods %}{{ row.total }},{% endfor %}];
+    
+    new Chart(payCtx, {
+        type: 'pie',
+        data: {
+            labels: payLabels,
+            datasets: [{
+                data: payData,
+                backgroundColor: ['#0d6efd', '#20c997', '#ffc107', '#dc3545'],
+                borderWidth: 0
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    // Status Chart
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    const statusLabels = [{% for row in test_status_counts %}"{{ row.status }}",{% endfor %}];
+    const statusData = [{% for row in test_status_counts %}{{ row.count }},{% endfor %}];
+    const bgColors = statusLabels.map(l => l === 'Pending'?'#ffc107':l==='In Progress'?'#0dcaf0':l==='Completed'?'#198754':'#6c757d');
+
+    new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: statusLabels,
+            datasets: [{ data: statusData, backgroundColor: bgColors, borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '70%'}
+    });
+});
+</script>
+{% endblock %}

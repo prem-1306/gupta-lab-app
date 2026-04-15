@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4 text-primary fw-bold">Dashboard</h2>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm rounded-3 bg-white h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary me-3">
+                        <i class="fas fa-users fa-lg"></i>
+                    </div>
+                    <h6 class="text-muted mb-0 fw-bold">Total Patients</h6>
+                </div>
+                <h3 class="fw-bold mb-0 text-dark">{{ total_patients }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm rounded-3 bg-white h-100">
+            <div class="card-body">
+                 <div class="d-flex align-items-center mb-3">
+                    <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success me-3">
+                        <i class="fas fa-file-medical fa-lg"></i>
+                    </div>
+                    <h6 class="text-muted mb-0 fw-bold">Total Orders</h6>
+                </div>
+                <h3 class="fw-bold mb-0 text-dark">{{ total_orders }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm rounded-3 bg-white h-100 border-bottom border-success border-4">
+            <div class="card-body">
+                 <div class="d-flex align-items-center mb-3">
+                    <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success me-3">
+                        <i class="fas fa-rupee-sign fa-lg"></i>
+                    </div>
+                    <h6 class="text-muted mb-0 fw-bold">Total Received</h6>
+                </div>
+                <h3 class="fw-bold mb-0 text-success">₹{{ total_received }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card border-0 shadow-sm rounded-3 bg-white h-100 border-bottom border-danger border-4">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-danger bg-opacity-10 p-3 rounded-circle text-danger me-3">
+                        <i class="fas fa-hand-holding-usd fa-lg"></i>
+                    </div>
+                    <h6 class="text-muted mb-0 fw-bold">Pending Balance</h6>
+                </div>
+                <h3 class="fw-bold mb-0 text-danger">₹{{ total_balance }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white py-3 border-bottom d-flex align-items-center">
+                <h5 class="mb-0 fw-bold text-primary"><i class="fas fa-calendar-day me-2"></i>Today's Orders</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light text-muted">
+                            <tr>
+                                <th>#</th>
+                                <th>Patient</th>
+                                <th>Test</th>
+                                <th>Status</th>
+                                <th>Amount</th>
+                                <th>Balance Due</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in todays_orders %}
+                            <tr>
+                                <td class="fw-bold text-muted">#{{ order.id }}</td>
+                                <td class="fw-bold">{{ order.patient_name }}</td>
+                                <td>{{ order.test_name }}</td>
+                                <td>
+                                    {% if order.status == 'Pending' %}
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    {% elif order.status == 'In Progress' %}
+                                        <span class="badge bg-info text-dark">In Progress</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Completed</span>
+                                    {% endif %}
+                                </td>
+                                <td>₹{{ order.amount }}
+                                    {% if order.payment_status == 'Paid' %}<span class="badge bg-success ms-1">Paid</span>
+                                    {% elif order.payment_status == 'Partial' %}<span class="badge bg-info ms-1">Partial</span>
+                                    {% else %}<span class="badge bg-danger ms-1">Unpaid</span>{% endif %}
+                                </td>
+                                <td class="{% if order.balance_amount > 0 %}text-danger fw-bold{% else %}text-success{% endif %}">₹{{ order.balance_amount }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">No orders for today.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
